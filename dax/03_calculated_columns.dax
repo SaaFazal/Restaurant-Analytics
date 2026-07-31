@@ -1,0 +1,19 @@
+-- FactAttendance calculated columns (derived punctuality)
+Scheduled Start =
+CALCULATE (
+    MIN ( FactShifts[Start Time] ),
+    FILTER (
+        FactShifts,
+        FactShifts[UserID] = FactAttendance[UserID]
+            && FactShifts[Shift Date] = FactAttendance[Attendance Date]
+    )
+)
+
+Punctuality =
+VAR _clockTime = FactAttendance[Clock In] - INT ( FactAttendance[Clock In] )
+VAR _sched     = FactAttendance[Scheduled Start]
+RETURN
+IF (
+    ISBLANK ( _sched ), "Unmatched",
+    IF ( _clockTime > _sched + TIME ( 0, 10, 0 ), "Late", "On Time" )
+)

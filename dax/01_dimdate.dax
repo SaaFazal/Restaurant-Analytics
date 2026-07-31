@@ -1,0 +1,12 @@
+DimDate =
+VAR _base = CALENDARAUTO()
+RETURN
+ADDCOLUMNS (
+    _base,
+    "Year",         YEAR ( [Date] ),
+    "Month",        FORMAT ( [Date], "MMMM" ),
+    "Month Number", MONTH ( [Date] ),
+    "Day of Week",  FORMAT ( [Date], "dddd" ),
+    "Day Number",   WEEKDAY ( [Date], 2 ),
+    "Is Weekend",   IF ( WEEKDAY ( [Date], 2 ) >= 6, "Weekend", "Weekday" )
+)

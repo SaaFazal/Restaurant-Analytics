@@ -1,0 +1,2 @@
+Hourly Rate = GENERATESERIES ( 8, 15, 0.25 )
+Hourly Rate Value = SELECTEDVALUE ( 'Hourly Rate'[Hourly Rate], 11.44 )

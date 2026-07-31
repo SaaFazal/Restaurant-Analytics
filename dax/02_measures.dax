@@ -1,0 +1,50 @@
+-- REVENUE
+Total Revenue = SUM ( FactDailySales[Amount] )
+
+Average Daily Sales =
+DIVIDE ( [Total Revenue], DISTINCTCOUNT ( FactDailySales[Sale Date] ) )
+
+Delivery Sales % =
+DIVIDE (
+    CALCULATE ( [Total Revenue], FactDailySales[Channel Type] = "Delivery" ),
+    [Total Revenue]
+)
+
+Card Sales % =
+DIVIDE (
+    CALCULATE ( [Total Revenue], FactDailySales[Channel] = "card" ),
+    CALCULATE ( [Total Revenue], FactDailySales[Channel] IN { "cash", "card" } )
+)
+
+-- TIME INTELLIGENCE
+Revenue LM = CALCULATE ( [Total Revenue], PREVIOUSMONTH ( DimDate[Date] ) )
+MoM Growth % = DIVIDE ( [Total Revenue] - [Revenue LM], [Revenue LM] )
+
+-- LABOUR
+Scheduled Hours =
+SUMX (
+    FactShifts,
+    VAR h = ( FactShifts[End Time] - FactShifts[Start Time] ) * 24
+    RETURN IF ( h < 0, h + 24, h )
+)
+Actual Worked Hours = SUM ( FactAttendance[Total Hours] )
+Hours Variance = [Actual Worked Hours] - [Scheduled Hours]
+Labour Cost = [Actual Worked Hours] * [Hourly Rate Value]
+Labour Cost % of Revenue = DIVIDE ( [Labour Cost], [Total Revenue] )
+
+-- PUNCTUALITY
+On-Time Rate % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactAttendance ), FactAttendance[Punctuality] = "On Time" ),
+    CALCULATE ( COUNTROWS ( FactAttendance ), FactAttendance[Punctuality] IN { "On Time", "Late" } )
+)
+Late Rate % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactAttendance ), FactAttendance[Punctuality] = "Late" ),
+    CALCULATE ( COUNTROWS ( FactAttendance ), FactAttendance[Punctuality] IN { "On Time", "Late" } )
+)
+
+-- PROCUREMENT
+Total Procurement Cost = SUM ( FactReceipts[Total Amount] )
+Procurement % of Revenue = DIVIDE ( [Total Procurement Cost], [Total Revenue] )
+Inventory Valuation = SUMX ( FactInventory, FactInventory[Quantity] * FactInventory[Buy Price] )
